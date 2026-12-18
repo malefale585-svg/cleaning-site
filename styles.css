@@ -166,3 +166,68 @@
     max-height: 420px; transform: translateY(0);
   }
 }
+
+
+/* Architectural hero scene — visual system 3.0 */
+.hero-art { --scene-shift-x: 0px; --scene-shift-y: 0px; }
+.panel-shape { isolation: isolate; }
+.scene-overlay {
+  position:absolute; inset:0; width:100%; height:100%; z-index:4;
+  overflow:visible; pointer-events:none;
+}
+.scene-overlay path, .scene-overlay circle { vector-effect: non-scaling-stroke; }
+.scene-blueprint, .scene-depth, .scene-route, .scene-points {
+  transform: translate3d(var(--scene-shift-x),var(--scene-shift-y),0);
+  transform-box: fill-box; transform-origin:center;
+}
+.scene-blueprint path, .scene-depth path {
+  fill:none; stroke:#71866e; stroke-width:1; stroke-linecap:round; stroke-linejoin:round;
+  opacity:.0; stroke-dasharray:260; stroke-dashoffset:260;
+}
+.scene-depth path { stroke:#f7fbef; opacity:0; stroke-dasharray:35; stroke-dashoffset:35; }
+.scene-route .route-base {
+  fill:none; stroke:#a9c34b; stroke-width:1.6; opacity:.28; stroke-linecap:round; stroke-linejoin:round;
+}
+.scene-route .route-draw {
+  fill:none; stroke:#a9c34b; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;
+  stroke-dasharray:360; stroke-dashoffset:360; filter:drop-shadow(0 0 3px #d8f36a88);
+}
+.scene-points circle {
+  fill:#d8f36a; stroke:#718b39; stroke-width:1.2; opacity:0; transform-box:fill-box; transform-origin:center;
+}
+.scene-status {
+  position:absolute; z-index:3; top:38px; right:5px; display:flex; align-items:center; gap:8px;
+  padding:10px 12px; background:#fff; color:#526156; box-shadow:0 10px 28px #1a2a2012;
+  font-size:8px; font-weight:700; letter-spacing:.12em; transform:translateY(7px); opacity:0;
+}
+.scene-status-dot { width:6px; height:6px; border-radius:50%; background:#a9c34b; box-shadow:0 0 0 3px #d8f36a55; }
+.hero-art.scene-ready .scene-blueprint path {
+  animation: blueprint-draw 1.25s cubic-bezier(.2,.7,.2,1) forwards;
+}
+.hero-art.scene-ready .scene-blueprint path:nth-child(2) { animation-delay:.18s; }
+.hero-art.scene-ready .scene-depth path { animation: depth-draw .7s ease .85s forwards; }
+.hero-art.scene-ready .scene-route .route-draw { animation: route-draw 1.5s cubic-bezier(.55,0,.2,1) 1.1s forwards; }
+.hero-art.scene-ready .scene-points circle { animation: point-arrive .45s ease forwards, point-pulse 4s ease-in-out 2s infinite; }
+.hero-art.scene-ready .scene-points circle:nth-child(1) { animation-delay:1.45s,2.1s; }
+.hero-art.scene-ready .scene-points circle:nth-child(2) { animation-delay:1.8s,2.45s; }
+.hero-art.scene-ready .scene-points circle:nth-child(3) { animation-delay:2.1s,2.75s; }
+.hero-art.scene-ready .scene-points circle:nth-child(4) { animation-delay:2.4s,3.05s; }
+.hero-art.scene-ready .scene-status { animation: status-arrive .6s cubic-bezier(.2,.8,.2,1) 2.45s forwards; }
+@keyframes blueprint-draw { to { opacity:.62; stroke-dashoffset:0; } }
+@keyframes depth-draw { to { opacity:.7; stroke-dashoffset:0; } }
+@keyframes route-draw { to { stroke-dashoffset:0; } }
+@keyframes point-arrive { to { opacity:1; } }
+@keyframes point-pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.55); } }
+@keyframes status-arrive { to { opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .scene-blueprint path, .scene-depth path { opacity:.45; stroke-dashoffset:0; }
+  .scene-route .route-draw { stroke-dashoffset:0; }
+  .scene-points circle { opacity:1; }
+  .scene-status { opacity:1; transform:none; }
+}
+@media (max-width:620px) {
+  .scene-status { top:30px; right:0; padding:8px 9px; font-size:7px; }
+  .scene-overlay { opacity:.82; }
+  .hero-art.scene-ready .scene-blueprint path { animation-duration:.75s; }
+  .hero-art.scene-ready .scene-route .route-draw { animation-duration:.9s; }
+}
