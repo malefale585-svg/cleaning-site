@@ -418,3 +418,8 @@
  .prices-extra { grid-template-columns:1fr; gap:12px; padding:21px 19px; }
 }
 @media(prefers-reduced-motion:reduce) { .price-card { transition:none; } .price-card:hover { transform:none; } }
+
+/* Market reference is not a discounted CHISTO standard tariff */
+.price-table-labels span:nth-child(2) { color:#8f9991; }
+.price-standard { text-decoration:none; color:#8b968d; font-size:12px; white-space:nowrap; }
+@media(max-width:620px) { .price-standard { font-size:10px; } }
