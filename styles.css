@@ -130,3 +130,39 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Navigation, mobile menu and scroll feedback */
+.scroll-progress {
+  position: fixed; inset: 0 auto auto 0; width: 100%; height: 2px;
+  background: #a9c34b; transform: scaleX(0); transform-origin: left center;
+  z-index: 100; pointer-events: none; will-change: transform;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .header { transition: height .35s ease, box-shadow .35s ease, background-color .35s ease; }
+  .has-scrolled .header { box-shadow: 0 8px 26px #17231f0a; background: rgba(245,247,244,.97); }
+  .has-scrolled .brand-mark { transform: rotate(0deg) scale(.92); }
+  .nav-cta { transition: transform .3s ease, background-color .3s ease; }
+  .menu-toggle span { transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .2s ease; }
+  .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(3.75px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+  ::view-transition-old(root) { animation: page-out .24s ease both; }
+  ::view-transition-new(root) { animation: page-in .42s cubic-bezier(.2,.7,.2,1) both; }
+  .page-is-changing body { opacity: .65; }
+  .page-has-entered body { animation: page-fallback-in .42s ease both; }
+}
+@keyframes page-out { to { opacity: 0; transform: translateY(-7px); filter: blur(2px); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(12px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes page-fallback-in { from { opacity: .72; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 620px) and (prefers-reduced-motion: no-preference) {
+  .nav {
+    display: flex; visibility: hidden; opacity: 0; pointer-events: none;
+    max-height: 0; overflow: hidden; transform: translateY(-8px);
+    transition: opacity .25s ease, transform .3s ease, max-height .35s ease, visibility .35s;
+  }
+  .nav.open {
+    visibility: visible; opacity: 1; pointer-events: auto;
+    max-height: 420px; transform: translateY(0);
+  }
+}
