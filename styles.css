@@ -326,3 +326,26 @@
  .service-slide.is-active .slide-copy > *:nth-child(5) { animation-delay:.19s; }
 }
 @keyframes slide-copy-in { from { opacity:.15; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
+
+
+/* Service availability states */
+.slide-status { display:inline-flex; align-items:center; gap:8px; min-height:28px; padding:0 12px; border:1px solid #d8f36a75; border-radius:999px; color:#d8f36a; background:#d8f36a12; font-size:9px; font-weight:800; letter-spacing:.11em; }
+.slide-status .status-icon { font-size:13px; line-height:1; }
+.slide-status.is-unavailable { color:#aab5ac; border-color:#87938b65; background:#87938b18; }
+.slide-locked { display:flex; align-items:center; gap:12px; margin-top:auto; color:#aab5ac; }
+.slide-locked>span { display:grid; place-items:center; width:44px; height:44px; border:1px solid #8e9b9266; border-radius:13px; background:#8e9b9220; color:#aab5ac; font-size:19px; }
+.slide-locked small { font-size:8px; font-weight:800; letter-spacing:.13em; }
+.service-slide.is-unavailable { background:radial-gradient(ellipse at 82% 45%,#344039 0%,#26332c 43%,#202a25 80%); border-color:#66736a; }
+.service-slide.is-unavailable .visual-art { filter:grayscale(.88) saturate(.35) brightness(.66); opacity:.78; }
+.service-slide.is-unavailable .visual-art svg { filter:grayscale(.9) saturate(.3) brightness(.78) drop-shadow(0 18px 26px #00000028); }
+.service-slide.is-unavailable .visual-glow { background:#aab5ac0b; }
+.service-slide.is-unavailable .visual-orbit { border-color:#aab5ac16; }
+.service-slide.is-unavailable .visual-index { color:#829087; }
+.service-slide.is-unavailable .slide-features li::before { background:#89958d; }
+.service-slide.is-unavailable .slide-features li { color:#c0c8c1; }
+.service-slide.is-unavailable .slide-description { color:#aeb8b0; }
+.service-slide.is-unavailable.is-active { box-shadow:0 26px 72px #17231f28; }
+.service-slide.is-unavailable.is-active .visual-art { animation:none; }
+@media(prefers-reduced-motion:reduce) {
+ .service-slide.is-unavailable .visual-art { filter:grayscale(.9) saturate(.35) brightness(.72); }
+}
