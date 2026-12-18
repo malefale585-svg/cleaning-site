@@ -39,3 +39,15 @@
 
 
 .contact-email{display:block;color:var(--ink);font-size:14px;font-weight:700;letter-spacing:-.02em;text-transform:none;transition:color .2s}.contact-email:hover{color:#71882d}
+
+/* Contact channels */
+.contact-actions{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.contact-actions .button{margin:0}
+.contact-telegram{display:inline-flex;align-items:center;gap:7px;color:#527b36;font-size:11px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.contact-telegram span{font-size:12px;text-decoration:none}
+.topline-contacts{display:flex;align-items:center;gap:18px}
+.topline-contacts .contact-telegram{font-size:10px;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;color:var(--ink)}
+.footer-contacts{display:flex;align-items:center;gap:18px}
+.footer-contacts>a:first-child{color:inherit}
+.detail-card-bottom .contact-telegram{white-space:nowrap}
+@media(max-width:620px){.topline-contacts{gap:10px}.topline-contacts .contact-telegram{font-size:9px}.footer-contacts{align-items:flex-start;flex-direction:column;gap:9px}}
