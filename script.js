@@ -132,6 +132,22 @@ function initMotion() {
   }
 
   const heroArt = document.querySelector('.hero-art');
+  if (heroArt && !reducedMotion) {
+    // Запускаем одноразовое построение сцены только после появления hero в области просмотра.
+    const revealScene = () => heroArt.classList.add('scene-ready');
+    if ('IntersectionObserver' in window) {
+      const sceneObserver = new IntersectionObserver((entries, observer) => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          revealScene();
+          observer.disconnect();
+        }
+      }, { threshold: 0.2 });
+      sceneObserver.observe(heroArt);
+    } else {
+      revealScene();
+    }
+  }
+
   if (heroArt && !reducedMotion && window.matchMedia('(pointer: fine)').matches) {
     let frame = 0;
     heroArt.addEventListener('pointermove', event => {
@@ -142,12 +158,16 @@ function initMotion() {
       frame = requestAnimationFrame(() => {
         heroArt.style.setProperty('--parallax-x', `${x * 9}px`);
         heroArt.style.setProperty('--parallax-y', `${y * 9}px`);
+        heroArt.style.setProperty('--scene-shift-x', `${x * -2}px`);
+        heroArt.style.setProperty('--scene-shift-y', `${y * -2}px`);
       });
     });
     heroArt.addEventListener('pointerleave', () => {
       cancelAnimationFrame(frame);
       heroArt.style.setProperty('--parallax-x', '0px');
       heroArt.style.setProperty('--parallax-y', '0px');
+      heroArt.style.setProperty('--scene-shift-x', '0px');
+      heroArt.style.setProperty('--scene-shift-y', '0px');
     });
   }
 }
