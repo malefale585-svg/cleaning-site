@@ -306,7 +306,7 @@
  .visual-orbit { width:64%; }
  .visual-orbit-b { width:49%; }
  .visual-index { right:5px; bottom:0; }
- .carousel-arrow { top:auto; bottom:-54px; width:34px;height:34px; font-size:17px; transform:none; }
+ .carousel-arrow { top:auto; bottom:18px; width:34px;height:34px; font-size:17px; transform:none; }
  .carousel-arrow:hover { transform:scale(1.06); }
  .carousel-prev { left:calc(50% - 104px); }.carousel-next { right:calc(50% - 104px); }
  .carousel-footer { min-height:70px; padding-top:4px; }
@@ -317,3 +317,12 @@
  .carousel-track,.service-slide,.carousel-dot,.carousel-arrow,.slide-action>span { transition:none !important; }
  .service-slide.is-active .visual-art,.service-slide.is-active .visual-orbit-a { animation:none !important; }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+ .service-slide.is-active .slide-copy > * { animation:slide-copy-in .48s cubic-bezier(.2,.8,.2,1) both; }
+ .service-slide.is-active .slide-copy > *:nth-child(2) { animation-delay:.04s; }
+ .service-slide.is-active .slide-copy > *:nth-child(3) { animation-delay:.09s; }
+ .service-slide.is-active .slide-copy > *:nth-child(4) { animation-delay:.14s; }
+ .service-slide.is-active .slide-copy > *:nth-child(5) { animation-delay:.19s; }
+}
+@keyframes slide-copy-in { from { opacity:.15; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
