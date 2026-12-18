@@ -10,6 +10,8 @@ function initPage() {
 
   const year = document.querySelector('#year');
   if (year) year.textContent = new Date().getFullYear();
+
+  initMotion();
 }
 
 async function loadPage(url, addHistory = true) {
@@ -52,6 +54,61 @@ async function loadPage(url, addHistory = true) {
   } catch (error) {
     // Если fetch недоступен, сохраняем обычную навигацию как запасной вариант.
     window.location.href = targetUrl.href;
+  }
+}
+
+
+// Reveal content as it enters the viewport and add restrained hero parallax.
+function initMotion() {
+  const motionSelectors = [
+    '.hero-copy > *', '.hero-art', '.section-heading', '.service-card',
+    '.approach-visual', '.approach-copy > *', '.process-item',
+    '.contact-grid > *', '.page-hero .container > *', '.page-intro > *',
+    '.detail-card', '.review-empty', '.page-cta-inner > *'
+  ];
+  const elements = [...new Set(motionSelectors.flatMap(selector => [...document.querySelectorAll(selector)]))];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (elements.length && !reducedMotion && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('motion-ready');
+    const observer = new IntersectionObserver((entries, activeObserver) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        activeObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -45px 0px' });
+
+    elements.forEach((element, index) => {
+      element.classList.add('motion-item');
+      element.style.setProperty('--motion-delay', `${Math.min(index % 5, 4) * 75}ms`);
+      if (element.matches('.hero-art, .approach-visual, .contact-grid > :first-child')) {
+        element.classList.add('motion-left');
+      } else if (element.matches('.contact-grid > :last-child')) {
+        element.classList.add('motion-right');
+      }
+      observer.observe(element);
+    });
+  }
+
+  const heroArt = document.querySelector('.hero-art');
+  if (heroArt && !reducedMotion && window.matchMedia('(pointer: fine)').matches) {
+    let frame = 0;
+    heroArt.addEventListener('pointermove', event => {
+      const bounds = heroArt.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width - .5;
+      const y = (event.clientY - bounds.top) / bounds.height - .5;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        heroArt.style.setProperty('--parallax-x', `${x * 9}px`);
+        heroArt.style.setProperty('--parallax-y', `${y * 9}px`);
+      });
+    });
+    heroArt.addEventListener('pointerleave', () => {
+      cancelAnimationFrame(frame);
+      heroArt.style.setProperty('--parallax-x', '0px');
+      heroArt.style.setProperty('--parallax-y', '0px');
+    });
   }
 }
 
