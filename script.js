@@ -13,6 +13,7 @@ function initPage() {
 
   initMotion();
   initScrollEffects();
+  initServicesCarousel();
 }
 
 async function loadPage(url, addHistory = true) {
@@ -217,3 +218,84 @@ window.addEventListener('popstate', () => {
 });
 
 initPage();
+
+// Accessible premium services carousel. Re-initialized after SPA page swaps.
+function initServicesCarousel() {
+  const root = document.querySelector('[data-services-carousel]');
+  if (!root || root.dataset.initialized === 'true') return;
+  root.dataset.initialized = 'true';
+  const viewport = root.querySelector('.carousel-viewport');
+  const track = root.querySelector('.carousel-track');
+  const slides = [...root.querySelectorAll('.service-slide')];
+  const dots = [...root.querySelectorAll('.carousel-dot')];
+  const prev = root.querySelector('.carousel-prev');
+  const next = root.querySelector('.carousel-next');
+  const counter = root.querySelector('[data-current-slide]');
+  if (!viewport || !track || !slides.length) return;
+  let active = 0;
+  let pointerStart = null;
+  let resizeFrame = 0;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const render = (animate = true) => {
+    const slide = slides[active];
+    if (!slide) return;
+    if (!animate || reduced) track.style.transition = 'none';
+    const offset = viewport.clientWidth / 2 - (slide.offsetLeft + slide.offsetWidth / 2);
+    track.style.transform = `translate3d(${offset}px,0,0)`;
+    if (!animate || reduced) {
+      requestAnimationFrame(() => { track.style.transition = ''; });
+    }
+    slides.forEach((item,index) => {
+      const current = index === active;
+      item.classList.toggle('is-active',current);
+      item.setAttribute('aria-hidden',String(!current));
+      item.setAttribute('aria-label',`Услуга ${index+1} из ${slides.length}${current?', текущая':''}`);
+      item.inert = !current;
+    });
+    dots.forEach((dot,index) => {
+      const current = index === active;
+      dot.classList.toggle('is-active',current);
+      dot.setAttribute('aria-current',String(current));
+    });
+    if (counter) counter.textContent = String(active+1).padStart(2,'0');
+  };
+  const go = (index) => {
+    active = (index + slides.length) % slides.length;
+    render(true);
+  };
+  prev?.addEventListener('click',() => go(active-1));
+  next?.addEventListener('click',() => go(active+1));
+  dots.forEach((dot,index) => dot.addEventListener('click',() => go(index)));
+  root.addEventListener('keydown',event => {
+    if (event.key === 'ArrowLeft') { event.preventDefault(); go(active-1); }
+    if (event.key === 'ArrowRight') { event.preventDefault(); go(active+1); }
+    if (event.key === 'Home') { event.preventDefault(); go(0); }
+    if (event.key === 'End') { event.preventDefault(); go(slides.length-1); }
+  });
+  viewport.addEventListener('pointerdown',event => {
+    if (event.pointerType === 'mouse') return;
+    pointerStart = {x:event.clientX,y:event.clientY,id:event.pointerId};
+  },{passive:true});
+  viewport.addEventListener('pointerup',event => {
+    if (!pointerStart || pointerStart.id !== event.pointerId) return;
+    const dx = event.clientX-pointerStart.x;
+    const dy = event.clientY-pointerStart.y;
+    if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.2) go(active+(dx<0?1:-1));
+    pointerStart = null;
+  },{passive:true});
+  viewport.addEventListener('pointercancel',() => { pointerStart=null; },{passive:true});
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => render(false));
+    });
+    observer.observe(viewport);
+  } else {
+    window.addEventListener('resize',() => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => render(false));
+    },{passive:true});
+  }
+  render(false);
+}
