@@ -35,7 +35,7 @@ async function loadPage(url, addHistory = true) {
     }
 
     if (addHistory) {
-      history.pushState({}, '', targetUrl.pathname + targetUrl.search + targetUrl.hash);
+  if (!/\.html?$/.test(targetUrl.pathname) && !targetUrl.pathname.endsWith('/')) return;
     }
 
     initPage();
