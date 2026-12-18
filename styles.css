@@ -36,3 +36,6 @@
  .detail-card h3{margin-top:23px}.review-empty{padding:45px 20px}.review-empty h2{font-size:25px}
  .page-cta-inner{display:block}.page-cta .button{margin-top:22px;width:100%}
 }
+
+
+.contact-email{display:block;color:var(--ink);font-size:14px;font-weight:700;letter-spacing:-.02em;text-transform:none;transition:color .2s}.contact-email:hover{color:#71882d}
