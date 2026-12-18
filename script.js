@@ -12,10 +12,12 @@ function initPage() {
   if (year) year.textContent = new Date().getFullYear();
 
   initMotion();
+  initScrollEffects();
 }
 
 async function loadPage(url, addHistory = true) {
   const targetUrl = new URL(url, window.location.href);
+  const currentUrl = new URL(window.location.href);
 
   try {
     const response = await fetch(targetUrl.href, {
@@ -26,30 +28,42 @@ async function loadPage(url, addHistory = true) {
     const html = await response.text();
     const nextDocument = new DOMParser().parseFromString(html, 'text/html');
 
-    // Меняем содержимое, не перезагружая сам документ и общие CSS/JS.
-    document.body.innerHTML = nextDocument.body.innerHTML;
-    document.title = nextDocument.title || document.title;
+    const applyPage = () => {
+      document.body.innerHTML = nextDocument.body.innerHTML;
+      document.title = nextDocument.title || document.title;
 
-    const nextDescription = nextDocument.querySelector('meta[name="description"]');
-    const currentDescription = document.querySelector('meta[name="description"]');
-    if (nextDescription && currentDescription) {
-      currentDescription.setAttribute('content', nextDescription.content);
+      const nextDescription = nextDocument.querySelector('meta[name="description"]');
+      const currentDescription = document.querySelector('meta[name="description"]');
+      if (nextDescription && currentDescription) {
+        currentDescription.setAttribute('content', nextDescription.content);
+      }
+
+      if (addHistory && targetUrl.href !== currentUrl.href) {
+        window.history.pushState({}, '', targetUrl.href);
+      }
+
+      initPage();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+
+    if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const transition = document.startViewTransition(applyPage);
+      await transition.finished;
+    } else {
+      document.documentElement.classList.add('page-is-changing');
+      applyPage();
+      requestAnimationFrame(() => {
+        document.documentElement.classList.remove('page-is-changing');
+        document.documentElement.classList.add('page-has-entered');
+        window.setTimeout(() => document.documentElement.classList.remove('page-has-entered'), 500);
+      });
     }
-
-    if (addHistory) {
-  if (!/\.html?$/.test(targetUrl.pathname) && !targetUrl.pathname.endsWith('/')) return;
-    }
-
-    initPage();
 
     if (targetUrl.hash) {
       requestAnimationFrame(() => {
         const target = document.getElementById(decodeURIComponent(targetUrl.hash.slice(1)));
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        else window.scrollTo({ top: 0, behavior: 'instant' });
       });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'instant' });
     }
   } catch (error) {
     // Если fetch недоступен, сохраняем обычную навигацию как запасной вариант.
@@ -57,6 +71,32 @@ async function loadPage(url, addHistory = true) {
   }
 }
 
+
+// Lightweight scroll progress and header state.
+function initScrollEffects() {
+  let progress = document.querySelector('.scroll-progress');
+  if (!progress) {
+    progress = document.createElement('div');
+    progress.className = 'scroll-progress';
+    progress.setAttribute('aria-hidden', 'true');
+    document.body.prepend(progress);
+  }
+
+  if (window.__cleanScrollHandler) {
+    window.removeEventListener('scroll', window.__cleanScrollHandler);
+  }
+
+  const updateScrollState = () => {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const amount = scrollable > 0 ? window.scrollY / scrollable : 0;
+    progress.style.transform = `scaleX(${Math.min(1, Math.max(0, amount))})`;
+    document.documentElement.classList.toggle('has-scrolled', window.scrollY > 24);
+  };
+
+  window.__cleanScrollHandler = updateScrollState;
+  window.addEventListener('scroll', updateScrollState, { passive: true });
+  updateScrollState();
+}
 
 // Reveal content as it enters the viewport and add restrained hero parallax.
 function initMotion() {
@@ -126,6 +166,16 @@ document.addEventListener('click', (event) => {
 
   const link = event.target.closest('a');
   if (!link) return;
+
+  if (link.closest('.nav')) {
+    const nav = link.closest('.nav');
+    const toggle = document.querySelector('.menu-toggle');
+    nav.classList.remove('open');
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Открыть меню');
+    }
+  }
 
   // Почта, внешние сайты, скачивания и ссылки с target работают штатно.
   if (link.target || link.hasAttribute('download') || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
