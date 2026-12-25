@@ -10,13 +10,14 @@ import { pages, layout } from "./src/pages.js";
 const base = new URL(
   process.env.SITE_URL || "https://malefale585-svg.github.io/cleaning-site/",
 );
-const out = "dist/";
+const out = process.argv.includes("--pages") ? "./" : "dist/";
 mkdirSync(out, { recursive: true });
 for (const file of readdirSync(out))
   if (/^(motion|glass|chunk)-[A-Z0-9]{8}\.js$/.test(file))
     unlinkSync(out + file);
-for (const f of ["assets", "favicon.svg"])
-  cpSync(f, out + f, { recursive: true });
+if (out !== "./")
+  for (const f of ["assets", "favicon.svg"])
+    cpSync(f, out + f, { recursive: true });
 const font = "node_modules/@fontsource-variable/manrope/";
 for (const lang of ["latin", "cyrillic"])
   cpSync(

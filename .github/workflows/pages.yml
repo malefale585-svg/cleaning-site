@@ -31,10 +31,16 @@ jobs:
     concurrency:
       group: pages
       cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    environment: github-pages
     steps:
+      - id: mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
       - uses: actions/configure-pages@v5
+        if: steps.mode.outputs.mode == 'workflow'
       - id: deployment
+        if: steps.mode.outputs.mode == 'workflow'
         uses: actions/deploy-pages@v4

@@ -1,0 +1,5 @@
+/glass-*.js linguist-generated=true -diff
+/motion-*.js linguist-generated=true -diff
+/main.js linguist-generated=true
+/styles.css linguist-generated=true
+/*.html linguist-generated=true
