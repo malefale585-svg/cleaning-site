@@ -146,11 +146,23 @@ try {
   assert.equal(await page.locator("details[open]").count(), 1);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto(base + "index.html");
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await page.waitForSelector("canvas", { timeout: 30000 });
   await page.waitForTimeout(1200);
   await page.mouse.move(1100, 370);
   await page.screenshot({ path: "output/live.jpg" });
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(240);
+    await page.screenshot({ path: "output/live-" + width + ".jpg" });
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth,
+      ),
+      0,
+    );
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.click(".next");
   assert.equal(await page.textContent(".controls span"), "02");
   await page.click(".prev");
@@ -163,6 +175,9 @@ try {
   }
   await page.click(".copy a");
   await page.waitForURL("**/calculator.html");
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: "output/transition.jpg" });
+  await page.evaluate(() => document.activeViewTransition?.finished);
   await page.goBack();
   await page.waitForSelector(".copy");
   assert.deepEqual(errors, []);

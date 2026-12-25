@@ -225,7 +225,12 @@ export function start(canvas, context) {
   }
   controls.querySelector(".prev").onclick = () => select(-1);
   controls.querySelector(".next").onclick = () => select(1);
+  function leave(e) {
+    if (!e.persisted) dispose();
+  }
   function dispose() {
+    window.removeEventListener("pagehide", leave);
+    canvas.removeEventListener("webglcontextlost", dispose);
     cancelAnimationFrame(raf);
     observer.disconnect();
     intersection.disconnect();
@@ -239,11 +244,13 @@ export function start(canvas, context) {
     controls.hidden = true;
   }
   canvas.addEventListener("webglcontextlost", dispose, { once: true });
-  window.addEventListener("pagehide", (e) => {
-    if (!e.persisted) dispose();
-  });
+  window.addEventListener("pagehide", leave);
   draw(performance.now());
   root.append(canvas);
   root.classList.add("ready");
   controls.hidden = false;
+  controls.querySelector("span").textContent = "01";
+  pause.setAttribute("aria-pressed", "false");
+  pause.setAttribute("aria-label", "Приостановить анимацию");
+  return dispose;
 }

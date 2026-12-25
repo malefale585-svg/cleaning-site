@@ -88,17 +88,31 @@ if (slider)
     slider.parentElement.style.setProperty("--x", slider.value + "%");
 const media = matchMedia("(prefers-reduced-motion: reduce)");
 if ($("#glass")) {
-  media.onchange = () => location.reload();
-  if (!media.matches) {
-    import("./motion.js").then((m) => m.start());
+  let dispose,
+    motion,
+    generation = 0;
+  function syncMotion() {
+    const id = ++generation;
+    dispose?.();
+    motion?.();
+    dispose = motion = null;
+    if (media.matches) return;
+    import("./motion.js").then((m) => {
+      if (generation === id) motion = m.start();
+    });
+    if (navigator.connection?.saveData) return;
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("webgl2", {
       alpha: true,
       antialias: true,
     });
-    if (context && !navigator.connection?.saveData)
+    if (context)
       import("./glass.js")
-        .then((m) => m.start(canvas, context))
+        .then((m) => {
+          if (generation === id) dispose = m.start(canvas, context);
+        })
         .catch(() => canvas.remove());
   }
+  media.onchange = syncMotion;
+  syncMotion();
 }

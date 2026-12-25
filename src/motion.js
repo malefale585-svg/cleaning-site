@@ -1,6 +1,17 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 export function start() {
+  const ctx = gsap.context(animate);
+  return () => {
+    ctx.revert();
+    document.querySelectorAll(".btn,.frame").forEach((el) => {
+      el.onpointermove = el.onpointerleave = null;
+    });
+    gsap.killTweensOf(".btn,.frame img");
+    gsap.set(".btn,.frame img", { clearProps: "transform" });
+  };
+}
+function animate() {
   gsap.registerPlugin(ScrollTrigger);
   gsap
     .timeline({ defaults: { ease: "power3.out" } })
