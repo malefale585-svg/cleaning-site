@@ -655,11 +655,6 @@ output {
     height: 52px;
   }
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
 @media (hover: none) and (prefers-reduced-motion: no-preference) {
   .inner main {
     animation: unfold 0.55s var(--ease);

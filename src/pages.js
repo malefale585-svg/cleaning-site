@@ -18,9 +18,14 @@ const nav = {
   "contacts.html": "Контакты",
 };
 const contactLinks = `<a href="mailto:${email}">${email}</a><a href="${tg}">Telegram ${arrow}</a>`;
+// Declare cross-document transitions before the first external request.
+// During rapid navigation Chromium can reveal the page before external CSS arrives.
+const transitions =
+  "<style>@media (hover:hover) and (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>";
 export function layout(file, [title, desc, body], url, files) {
   return `<!doctype html><html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+${transitions}
 <title>${title} — Чисто</title><meta name="description" content="${desc}">
 <link rel="canonical" href="${url(file)}"><meta property="og:url" content="${url(file)}">
 <meta property="og:title" content="${title} — Чисто"><meta property="og:description" content="${desc}"><meta property="og:type" content="website"><meta property="og:image" content="${url("assets/tide.webp")}">

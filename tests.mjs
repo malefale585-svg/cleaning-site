@@ -307,6 +307,23 @@ try {
     await page.getAttribute(".maquette img", "src"),
     "assets/room-warehouse.webp",
   );
+  // Navigate before the previous transition settles, with a slow stylesheet.
+  await page.route(/\/styles\.css\?v=/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await route.continue();
+  });
+  for (const name of ["prices", "services", "about", "contacts"]) {
+    await page.evaluate(
+      (name) =>
+        document.querySelector('nav a[href="' + name + '.html"]').click(),
+      name,
+    );
+    await page.waitForURL(base + name + ".html", {
+      waitUntil: "domcontentloaded",
+    });
+    await page.waitForSelector("main h1");
+  }
+  await page.evaluate(() => document.activeViewTransition?.finished);
   assert.deepEqual(errors, []);
   console.log(
     "Passed routes, links, layouts, axe, prices, form, comparison, WebGL, scrolling and history",
