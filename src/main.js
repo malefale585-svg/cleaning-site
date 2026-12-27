@@ -93,18 +93,12 @@ if (form) {
       status.textContent = "";
       $("textarea[readonly]").hidden = true;
     });
-    form.onsubmit = (e) => {
-      e.preventDefault();
-      location.href =
-        "mailto:" +
-        form.dataset.email +
-        "?subject=" +
-        encodeURIComponent("Расчёт уборки") +
-        "&body=" +
-        encodeURIComponent(update());
-      status.textContent =
-        "Отправьте письмо в почтовом приложении. Если оно не открылось, скопируйте заявку и напишите нам напрямую.";
-    };
+    // Let the browser open Gmail as a normal form navigation.
+    form.addEventListener("formdata", ({ formData }) => {
+      for (const field of [object, type, area, details])
+        formData.delete(field.name);
+      formData.set("body", update());
+    });
     $("#copy").onclick = async () => {
       if (!form.reportValidity()) return;
       try {

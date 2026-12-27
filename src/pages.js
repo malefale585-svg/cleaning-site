@@ -1,6 +1,12 @@
 import { objects, services, kinds, kind } from "./data.js";
-const email = "malefale585@gmail.com",
-  tg = "https://t.me/+sl7DTGOeQd0wMjQy";
+const email = "chistocleaningsupport@gmail.com",
+  tg = "https://t.me/+I_jhlzkfji1iYWJi";
+const gmail = "https://mail.google.com/mail/";
+const compose = (subject) =>
+  gmail +
+  "?view=cm&amp;fs=1&amp;to=" +
+  email +
+  (subject ? "&amp;su=" + encodeURIComponent(subject) : "");
 const arrow =
   '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12H21M13 4L21 12L13 20"/></svg>';
 const logo = (icon) =>
@@ -17,7 +23,7 @@ const nav = {
   "about.html": "О компании",
   "contacts.html": "Контакты",
 };
-const contactLinks = `<a href="mailto:${email}">${email}</a><a href="${tg}">Telegram ${arrow}</a>`;
+const contactLinks = `<a href="${compose()}">${email}</a><a href="${tg}">Telegram ${arrow}</a>`;
 // Declare cross-document transitions before the first external request.
 // During rapid navigation Chromium can reveal the page before external CSS arrives.
 const transitions =
@@ -158,10 +164,11 @@ ${fields}
 <p>Предварительный расчёт. Точную цену согласуем после оценки помещения.</p>
 <button form="calc" class="btn black" type="submit">Запросить точную цену ${arrow}</button></div></div><a class="textlink" href="prices.html">Сравнить тарифы ${arrow}</a></section>`;
 const contacts = `<section class="connect"><div class="reach"><h1>Обсудим<br>уборку<b>?</b></h1><p>Работаем с компаниями в Москве. Расскажите, когда и где нужна уборка.</p><div class="links">${contactLinks}</div></div>
-<form id="mail" data-email="${email}"><div id="request"></div>${fields}<label>Адрес, график и задачи<textarea name="details" maxlength="450" rows="3" placeholder="Что важно учесть при уборке?"></textarea></label>
+<form id="mail" action="${gmail}" method="get" target="_blank" rel="noopener noreferrer">
+<input type="hidden" name="view" value="cm"><input type="hidden" name="fs" value="1"><input type="hidden" name="to" value="${email}"><input type="hidden" name="su" value="Расчёт уборки"><div id="request"></div>${fields}<label>Адрес, график и задачи<textarea name="details" maxlength="450" rows="3" placeholder="Что важно учесть при уборке?"></textarea></label>
 <p id="summary" hidden></p>
-<p>Отправьте подготовленное письмо из своей почты или скопируйте заявку для Telegram.</p>
-<button class="btn black">Открыть почту ${arrow}</button><button type="button" class="textlink" id="copy">Скопировать заявку</button><p role="status"></p><textarea aria-label="Текст заявки" hidden readonly></textarea></form></section>`;
+<p>Откройте готовое письмо в Gmail или скопируйте заявку для другой почты или Telegram.</p>
+<button class="btn black">Открыть Gmail ${arrow}</button><button type="button" class="textlink" id="copy">Скопировать заявку</button><p role="status"></p><textarea aria-label="Текст заявки" hidden readonly></textarea></form></section>`;
 export const pages = {
   "index.html": [
     "Коммерческий клининг в Москве",
@@ -213,7 +220,7 @@ export const pages = {
     lead(
       "Обратная связь",
       "Мы начинаем работу в Москве. Опубликованных отзывов пока нет. Если мы уже убирали у вас, расскажите, что понравилось и что стоит изменить.",
-      action("Написать отзыв", "mailto:" + email + "?subject=Отзыв"),
+      action("Написать отзыв", compose("Отзыв")),
     ) + faq,
   ],
 };
@@ -223,6 +230,6 @@ for (const s of services) {
     s.name + " · Клининг в Москве",
     s.intro,
     `<section class="lead ${s.pending ? "" : "detail"}"><div><a href="services.html" class="textlink">← Все услуги</a><h1>${s.name}<b>.</b></h1><p>${s.intro}</p>${s.pending ? "" : action("Рассчитать стоимость", "calculator.html?" + query)}</div>${s.pending ? "" : `<img class="portrait" src="assets/space-${s.slug}.webp" width="620" height="620" alt="">`}</section>
-<section class="split dark"><div><h2>${s.pending ? "Ограничения" : "Что учесть"}</h2><p>${s.detail}</p></div>${s.pending ? action("Задать вопрос", "mailto:" + email, "light") : "<ul>" + s.zones.map((z) => "<li>" + z + "</li>").join("") + "</ul>"}</section>${s.pending ? "" : process + closing.replace("contacts.html#request", "contacts.html?" + query + "#request")}`,
+<section class="split dark"><div><h2>${s.pending ? "Ограничения" : "Что учесть"}</h2><p>${s.detail}</p></div>${s.pending ? action("Задать вопрос", compose("Вопрос об уборке"), "light") : "<ul>" + s.zones.map((z) => "<li>" + z + "</li>").join("") + "</ul>"}</section>${s.pending ? "" : process + closing.replace("contacts.html#request", "contacts.html?" + query + "#request")}`,
   ];
 }

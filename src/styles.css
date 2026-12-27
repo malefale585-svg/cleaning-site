@@ -2100,3 +2100,20 @@ body.inner .lead {
     padding-inline: 1.13em;
   }
 }
+
+.links a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+footer .links a:first-child {
+  font-size: clamp(16px, 5.25vw, 1em);
+}
+.reach .links a:first-child {
+  font-size: clamp(13px, 3.98vw, 1em);
+  letter-spacing: -0.03em;
+}
+@media (min-width: 741px) and (max-width: 1000px) {
+  .reach .links a:first-child {
+    font-size: 1.75vw;
+  }
+}

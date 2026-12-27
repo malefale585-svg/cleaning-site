@@ -79,6 +79,30 @@ try {
       ),
     );
     assert.equal(await page.locator("h1").count(), 1);
+    const email = "chistocleaningsupport@gmail.com";
+    assert.equal(await page.textContent("footer .links a:first-child"), email);
+    assert.equal(
+      JSON.parse(await page.textContent('script[type="application/ld+json"]'))
+        .email,
+      email,
+    );
+    const contacts = await page
+      .locator('a[href^="https:"],a[href^="mailto:"]')
+      .evaluateAll((as) => as.map((a) => a.href));
+    for (const href of contacts) {
+      const link = new URL(href);
+      if (link.hostname === "t.me")
+        assert.equal(href, "https://t.me/+I_jhlzkfji1iYWJi");
+      else {
+        assert.equal(
+          link.origin + link.pathname,
+          "https://mail.google.com/mail/",
+        );
+        assert.equal(link.searchParams.get("to"), email);
+        assert.equal(link.searchParams.get("view"), "cm");
+      }
+    }
+    assert.ok(contacts.includes("https://t.me/+I_jhlzkfji1iYWJi"));
     for (const url of await page
       .locator("a")
       .evaluateAll((as) => as.map((a) => a.href))) {
@@ -148,6 +172,28 @@ try {
     await page.evaluate(() => navigator.clipboard.readText()),
     /Склады, 10 м²\nПосле ремонта\nПо пятницам\nПредварительный расчёт за выезд — 750 – 950 ₽/,
   );
+  // Intercept the outgoing navigation before it can reach a real mailbox.
+  await page
+    .context()
+    .route("https://mail.google.com/**", (route) =>
+      route.fulfill({ body: "Draft" }),
+    );
+  const draft = page
+    .context()
+    .waitForEvent("request", (r) =>
+      r.url().startsWith("https://mail.google.com/"),
+    );
+  const opened = page.waitForEvent("popup");
+  await page.click("#mail button.btn");
+  const query = new URL((await draft).url()).searchParams;
+  assert.equal(query.get("to"), "chistocleaningsupport@gmail.com");
+  assert.equal(query.get("su"), "Расчёт уборки");
+  assert.equal(
+    query.get("body").replaceAll("\r\n", "\n"),
+    await page.evaluate(() => navigator.clipboard.readText()),
+  );
+  await (await opened).close();
+  await page.context().unroute("https://mail.google.com/**");
   await page.goBack();
   await page.goForward();
   await page.goto(base + "prices.html");
