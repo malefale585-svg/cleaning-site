@@ -48,8 +48,9 @@ ${file === "index.html" ? '<link rel="preload" href="assets/tide.webp" imagesrcs
     .join("")}</nav>
 ${action("Обсудить уборку", "contacts.html#request", "black")}<button class="menu" aria-label="Меню" aria-controls="nav" aria-expanded="false"><i></i><i></i></button></header>
 <main id="main">${body}</main>
-<footer id="contacts"><div class="foothead">${logo(files.icon)}<a href="#top">Наверх ↑</a></div>
-<div class="links">${contactLinks}</div><div class="foothead"><span>© Чисто · Москва</span><a href="reviews.html">Отзывы</a><a href="index.html#process">Как работаем</a></div></footer>
+<footer id="contacts">
+<div class="foothead">${logo(files.icon)}<div class="footnav"><a href="index.html#process">Как работаем</a><a href="reviews.html">Отзывы</a></div><a class="backtop" href="#top">Наверх ${arrow}</a></div>
+<div class="footline"><div class="links">${contactLinks}</div><span>© Чисто · Москва</span></div></footer>
 </body></html>`;
 }
 const catalog = (all = false) =>
@@ -67,7 +68,7 @@ const process = `<section class="split" id="process"><div class="steps-intro"><h
     "Уточняем состояние поверхностей, список помещений и условия доступа.",
   ],
   [
-    "Предложение",
+    "Согласование",
     "Согласуем стоимость, перечень работ и график до первого выезда.",
   ],
   [
@@ -82,7 +83,7 @@ const process = `<section class="split" id="process"><div class="steps-intro"><h
   .join("")}</div></section>`;
 const comparison = `<section class="dark"><div class="sectionHead"><h2>До и после</h2><div class="modes" role="group" aria-label="Режим сравнения" hidden><button type="button" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 1V23M8 5H3V19H8M16 5H21V19H16"/></svg>Разделитель</button><button type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3Q11 12 20 13Q11 14 10 23Q9 14 0 13Q9 12 10 3M19 0Q20 4 24 5Q20 6 19 10Q18 6 14 5Q18 4 19 0"/></svg>Протереть</button></div><p>Демонстрационная визуализация,<br>не фотография выполненной работы.</p></div>
 <div class="compare"><img loading="lazy" src="assets/office.webp" srcset="assets/office-small.webp 800w, assets/office.webp 1536w" sizes="100vw" alt="Холл с чистым каменным полом"><img loading="lazy" src="assets/before.webp" srcset="assets/before-small.webp 800w, assets/before.webp 1536w" sizes="100vw" alt="Тот же холл со следами обуви и пылью"><span>До</span><span>После</span><i><svg viewBox="0 0 32 32" width="32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 16H29M10 9L3 16L10 23M22 9L29 16L22 23"/></svg></i><input aria-label="Доля изображения до уборки" type="range" min="0" max="100" value="46"><div class="ring" hidden></div><div hidden class="gesture">Проведите по полу</div><button hidden class="finish" type="button">Очистить всё</button></div></section>`;
-const faq = `<section class="split"><h2>Частые вопросы</h2><div>${[
+const faq = `<section class="split faq"><h2 class="steps-intro">Частые вопросы</h2><div>${[
   [
     "Можно заказать разовую уборку?",
     "Да. Например, генеральную уборку перед открытием или уборку после ремонта. Для постоянного обслуживания согласуем график.",
@@ -95,10 +96,7 @@ const faq = `<section class="split"><h2>Частые вопросы</h2><div>${[
     "Что оплачивается отдельно?",
     "Мойка окон, химчистка мебели и ковров, удаление стойких пятен, очистка оборудования и вытяжек, высотные работы и механизированная мойка полов.",
   ],
-  [
-    "Где вы работаете?",
-    "Обслуживаем коммерческие помещения в Москве. Укажите адрес или район в запросе на расчёт.",
-  ],
+  ["Где вы работаете?", "В Москве."],
 ]
   .map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`)
   .join("")}</div></section>`;

@@ -430,14 +430,6 @@ details[open] summary:after {
   color: white;
   gap: 2em;
 }
-footer {
-  padding-block: 4vw;
-}
-footer .links {
-  margin: 5vw 0;
-  font-size: clamp(23px, 3vw, 60px);
-  gap: 5vw;
-}
 .links {
   gap: 1em;
   flex-wrap: wrap;
@@ -627,15 +619,6 @@ output {
   }
   .list small:nth-child(3) {
     max-width: 80px;
-  }
-  footer {
-    padding-block: 38px;
-  }
-  footer .links {
-    margin: 2em 0;
-  }
-  .foothead {
-    font-size: 13px;
   }
   .lead {
     padding-bottom: 2em;
@@ -2105,9 +2088,6 @@ body.inner .lead {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
-footer .links a:first-child {
-  font-size: clamp(16px, 5.25vw, 1em);
-}
 .reach .links a:first-child {
   font-size: clamp(13px, 3.98vw, 1em);
   letter-spacing: -0.03em;
@@ -2115,5 +2095,146 @@ footer .links a:first-child {
 @media (min-width: 741px) and (max-width: 1000px) {
   .reach .links a:first-child {
     font-size: 1.75vw;
+  }
+}
+#glass .lens {
+  inset: 0 auto auto 0;
+  width: clamp(64px, 9vw, 148px);
+  height: auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+  z-index: 2;
+  border-radius: 50%;
+  transform: translate3d(71vw, 42svh, 0) translate(-50%, -50%);
+  background:
+    radial-gradient(circle at 30% 23%, white 0%, transparent 6%),
+    radial-gradient(circle at 73% 19%, #e0fbff, transparent 19%),
+    linear-gradient(125deg, #b2edff69, #05244b30 40%, #dcfaff9e 68%, #1468b73b);
+  box-shadow:
+    inset 0 0 0 1px #e8ffffba,
+    inset 4px -5px 12px #8cd8ffbe,
+    inset -5px 7px 8px #06326485;
+  transition:
+    transform 0.45s var(--ease),
+    opacity 0.24s;
+}
+#glass .lens:before {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: url(assets/stair-small.webp) 90% center/cover;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+#glass .lens.held:before {
+  opacity: 0.82;
+}
+#glass .lens.held {
+  transition: transform 0.14s ease-out;
+}
+#glass[data-scene]:not([data-scene="tide"]) .lens {
+  opacity: 0;
+}
+.home:has(#glass.lite)
+  :is(header .btn, .base a i, .controls button, .hold, .menu) {
+  backdrop-filter: none;
+}
+@media (max-width: 740px) {
+  #glass .lens {
+    transform: translate3d(73vw, 61svh, 0) translate(-50%, -50%);
+  }
+}
+
+/* Footer */
+footer {
+  padding-block: clamp(22px, 2vw, 40px);
+  font-size: clamp(15px, 1vw, 18px);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+footer .brand {
+  font-size: clamp(24px, 1.8vw, 32px);
+}
+.foothead,
+.footline,
+.footnav,
+footer .links,
+.backtop {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 2.4vw, 48px);
+}
+.foothead {
+  justify-content: start;
+}
+.footnav {
+  margin-left: auto;
+}
+.footline {
+  justify-content: space-between;
+  margin-top: 1.15em;
+  border-top: 1px solid #ffffff26;
+  padding-top: 1.15em;
+}
+.footline span {
+  color: #a7bacd;
+  font-size: 0.92em;
+}
+.backtop {
+  gap: 0.55em;
+}
+.backtop svg {
+  width: 1em;
+  transform: rotate(-90deg);
+  color: var(--ice);
+}
+footer a:not(.brand) {
+  line-height: 2.2;
+}
+footer a:hover {
+  color: var(--ice);
+}
+@media (max-width: 740px) {
+  .foothead {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+  }
+  .footnav {
+    grid-column: span 2;
+    grid-row: 2;
+    margin: 0;
+  }
+  .footline,
+  footer .links {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .footline {
+    margin-top: 12px;
+    padding-top: 12px;
+    gap: 16px;
+  }
+}
+@media (min-width: 741px) {
+  .faq details {
+    padding-block: 0.8em;
+  }
+  .faq details + details {
+    padding-top: 1.6em;
+    margin-top: 0.8em;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .faq details[open] p {
+    animation: answer 0.28s var(--ease);
+  }
+  @keyframes answer {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
   }
 }

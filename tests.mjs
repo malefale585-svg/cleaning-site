@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-import { readFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { pages } from "./src/pages.js";
 import { objects } from "./src/data.js";
@@ -240,6 +240,45 @@ try {
   );
   await page.goto(base);
   assert.equal(await page.locator("canvas").count(), 0);
+  // Exercise the real GPU code even on CI machines that default to the light lens.
+  // Use a controlled animation clock to reproduce sustained 50 ms frame times.
+  const bundle = readdirSync("dist").find((file) =>
+    /^glass-.*\.js$/.test(file),
+  );
+  const levels = await page.evaluate(async (url) => {
+    const { start } = await import(url);
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl2", { alpha: true, antialias: false });
+    const img = document.querySelector("#glass img");
+    await img.decode();
+    const normal = window.requestAnimationFrame;
+    let next,
+      scene,
+      switched = false;
+    window.requestAnimationFrame = (callback) => {
+      next = callback;
+      return 1;
+    };
+    try {
+      scene = start(canvas, gl, img, 0, () => {
+        switched = true;
+      });
+      const error = gl.getError();
+      let now = performance.now();
+      const draw = gl.drawElementsInstanced.bind(gl);
+      const sizes = new Set();
+      gl.drawElementsInstanced = (...args) => {
+        sizes.add(args.at(-1));
+        return draw(...args);
+      };
+      for (let i = 0; i < 20 && !switched; i++) next((now += 50));
+      return { error, switched, tiers: sizes.size };
+    } finally {
+      scene?.dispose();
+      window.requestAnimationFrame = normal;
+    }
+  }, base + bundle);
+  assert.deepEqual(levels, { error: 0, switched: true, tiers: 2 });
   await page.locator("input[type=range]").press("ArrowRight");
   assert.equal(await page.inputValue("input[type=range]"), "47");
   await page.click(".modes button:last-child");
@@ -259,12 +298,20 @@ try {
   await page.keyboard.press("Escape");
   assert.equal(await surface.count(), 0);
   assert.equal(await page.inputValue("input[type=range]"), "47");
+  assert.equal(
+    await page.textContent("#process article:nth-child(3) h3"),
+    "Согласование",
+  );
+  assert.equal(
+    await page.textContent(".faq details:last-child p"),
+    "В Москве.",
+  );
   await page.click("summary");
   assert.equal(await page.locator("details[open]").count(), 1);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-  await page.waitForSelector("canvas", { timeout: 30000 });
+  await page.waitForSelector("#glass canvas, #glass .lens", { timeout: 30000 });
   await page.waitForTimeout(1200);
   await page.mouse.move(1100, 370);
   await page.screenshot({ path: "output/live.jpg" });
@@ -303,13 +350,18 @@ try {
   await page.mouse.down();
   await page.waitForTimeout(900);
   await page.screenshot({ path: "output/drop.jpg" });
+  if (await page.locator("#glass .lens").count()) {
+    assert.equal(await page.locator("#glass .lens.held").count(), 1);
+    assert.equal(await page.locator("#glass canvas").count(), 0);
+  } else {
+    assert.equal(
+      await page
+        .locator("#glass canvas")
+        .evaluate((canvas) => canvas.getContext("webgl2").getError()),
+      0,
+    );
+  }
   await page.mouse.up();
-  assert.equal(
-    await page.evaluate(() =>
-      document.querySelector("canvas").getContext("webgl2").getError(),
-    ),
-    0,
-  );
   await page.click(".pause");
   assert.equal(await page.getAttribute(".pause", "aria-pressed"), "true");
   for (const y of [500, 1250, 3200, 700, 0]) {

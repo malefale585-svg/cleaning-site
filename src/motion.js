@@ -1,6 +1,6 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-export function start() {
+export function start(lite) {
   gsap.registerPlugin(ScrollTrigger);
   const journey = document.querySelector(".journey");
   const frame = journey.querySelector(".frame");
@@ -55,15 +55,24 @@ export function start() {
       .to(".base", { opacity: 0, duration: 0.12 }, 0)
       .fromTo(
         curtain,
-        { clipPath: "circle(0vmax at 72% 40%)" },
+        lite
+          ? { opacity: 0, clipPath: "none" }
+          : { clipPath: "circle(0vmax at 72% 40%)" },
         {
-          clipPath: "circle(105vmax at 72% 40%)",
+          ...(lite
+            ? { opacity: 1, clipPath: "none" }
+            : { clipPath: "circle(105vmax at 72% 40%)" }),
           duration: 0.64,
           ease: "power2.inOut",
         },
         0.14,
       )
-      .fromTo(".frame img", { scale: 1.45 }, { scale: 1, duration: 0.95 }, 0)
+      .fromTo(
+        ".frame img",
+        { scale: lite ? 1 : 1.45 },
+        { scale: 1, duration: 0.95 },
+        0,
+      )
       .from(".frame>div", { yPercent: 16, opacity: 0, duration: 0.31 }, 0.48);
     return () => {
       hero.inert = false;
@@ -75,7 +84,7 @@ export function start() {
   });
   mm.add("(max-width:740px)", () => {
     gsap.from(".frame img", {
-      scale: 1.26,
+      scale: lite ? 1 : 1.26,
       ease: "none",
       scrollTrigger: {
         trigger: frame,

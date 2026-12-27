@@ -168,20 +168,14 @@ void main(){
  gl_FragColor=vec4(c,falloff*soft*(.58+.22*rim));
 }`;
 
-export function start(canvas, context, image, index) {
+export function start(canvas, context, image, index, fallback) {
   const root = document.querySelector("#glass");
   const renderer = new WebGLRenderer({
     canvas,
     context,
     alpha: true,
-    antialias: true,
+    antialias: false,
   });
-  const ext = context.getExtension("WEBGL_debug_renderer_info");
-  const software =
-    ext &&
-    /swiftshader|llvmpipe|software/i.test(
-      context.getParameter(ext.UNMASKED_RENDERER_WEBGL),
-    );
   const scene = new Scene();
   const camera = new PerspectiveCamera(
     (2 * Math.atan(0.4) * 180) / Math.PI,
@@ -221,9 +215,9 @@ export function start(canvas, context, image, index) {
     impact: { value: 10 },
     aspect: { value: 1 },
   };
-  const count = software ? 90 : 186;
+  const count = 84;
   const drops = new InstancedMesh(
-    new SphereGeometry(1, software ? 18 : 32, software ? 12 : 20),
+    new SphereGeometry(1, 20, 14),
     new ShaderMaterial({
       vertexShader: vertex,
       fragmentShader: fragment,
@@ -234,7 +228,7 @@ export function start(canvas, context, image, index) {
   drops.frustumCulled = false;
   scene.add(drops);
   const pool = new Mesh(
-    new PlaneGeometry(5, 1.5, software ? 132 : 260, 64),
+    new PlaneGeometry(5, 1.5, 128, 40),
     new ShaderMaterial({
       vertexShader: poolVertex,
       fragmentShader: poolFragment,
@@ -249,7 +243,7 @@ export function start(canvas, context, image, index) {
   pool.renderOrder = -1;
   scene.add(pool);
   const veil = new Mesh(
-    new PlaneGeometry(1, 1, 160, 20),
+    new PlaneGeometry(1, 1, 108, 12),
     new ShaderMaterial({
       vertexShader: veilVertex,
       fragmentShader: veilFragment,
@@ -300,13 +294,14 @@ export function start(canvas, context, image, index) {
     force = new Vector3();
   let aspect = 1,
     compact = false,
-    quality = software ? 1 : 1.55,
+    quality = 1.25,
     visible = true,
     paused = false,
     dead = false,
     raf = 0,
     last = 0,
-    slow = 0;
+    slow = 0,
+    lastTick = 0;
   let gather = 0,
     pressed = false,
     awakeUntil = 0,
@@ -324,7 +319,7 @@ export function start(canvas, context, image, index) {
     const ratio = Math.min(
       devicePixelRatio,
       quality,
-      (software ? 1450 : 2360) / Math.max(w, h),
+      Math.sqrt((quality < 1 ? 520000 : 1440000) / (w * h)),
     );
     renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
     renderer.getDrawingBufferSize(uniforms.viewport.value);
@@ -344,18 +339,42 @@ export function start(canvas, context, image, index) {
       raf = requestAnimationFrame(draw);
   }
   function interact() {
-    awakeUntil = performance.now() + 1450;
+    awakeUntil = performance.now() + 750;
     wake();
   }
   function draw(now) {
     raf = 0;
     if (!visible || document.hidden || dead) return;
+    const scroll = Math.min(1, Math.max(0, scrollY / innerHeight));
+    const immersive = root.closest(".immersive");
+    if (immersive && scroll > 0.78) {
+      lastTick = 0;
+      return;
+    }
+    const interval = lastTick ? now - lastTick : 0;
+    lastTick = now;
+    // Measure animation frame delivery, not the intentionally slower idle draws.
+    if (!paused && chapter === 0 && interval > 0 && interval < 1000) {
+      slow = interval > 36 ? slow + 1 : Math.max(0, slow - 0.4);
+      if (slow >= 8) {
+        if (quality < 1) {
+          fallback();
+          return;
+        }
+        slow = 0;
+        quality = 0.76;
+        drops.count = 36;
+        resize();
+      }
+    }
+    const active = pressed || now < awakeUntil || scroll > 0;
+    const budget = active && quality >= 1 ? 15 : 32;
+    if (!paused && chapter === 0 && now - last < budget) {
+      wake();
+      return;
+    }
     const dt = Math.max(0.001, Math.min(0.055, (now - last) / 1000));
     last = now;
-    if (dt > 0.049 && !software && ++slow === 15) {
-      quality = 0.95;
-      resize();
-    }
     if (!paused) {
       uniforms.clock.value += dt;
       uniforms.impact.value += dt;
@@ -365,9 +384,7 @@ export function start(canvas, context, image, index) {
     }
     const t = uniforms.clock.value;
     opacity += ((chapter === 0 ? 1 : 0) - opacity) * (1 - Math.exp(-dt * 9));
-    const scroll = Math.min(1, Math.max(0, scrollY / innerHeight));
-    if (!compact && scroll > 0.95 && root.closest(".immersive")) return;
-    const zoom = !root.closest(".immersive") ? 0 : smooth(0.01, 0.46, scroll);
+    const zoom = immersive ? smooth(0.01, 0.46, scroll) : 0;
     uniforms.reveal.value =
       uniforms.atrium.value === atrium
         ? Math.max(smooth(0.32, 0.89, gather), smooth(0.025, 0.25, scroll))
@@ -376,7 +393,7 @@ export function start(canvas, context, image, index) {
     uniforms.frameScale.value =
       1.45 - 0.45 * Math.min(1, scroll / (1.22 * 0.95));
     const focus = target;
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < drops.count; i++) {
       const p = particles[i],
         angle = t * p.speed + p.phase;
       let x = (p.x - 0.5) * aspect,
@@ -432,13 +449,20 @@ export function start(canvas, context, image, index) {
     }
     drops.instanceMatrix.needsUpdate = true;
     drops.visible = opacity > 0.01 && scroll < 0.72;
-    veil.visible = chapter === 0 && scroll < 0.6;
+    veil.visible = quality >= 1 && chapter === 0 && scroll < 0.6;
     uniforms.cursor.value.set(pointer.x * aspect, pointer.y);
-    pool.visible = chapter === 0 && !compact && aspect < 1.97 && aspect > 1.12;
+    pool.visible =
+      quality >= 1 &&
+      chapter === 0 &&
+      !compact &&
+      aspect < 1.97 &&
+      aspect > 1.12;
     renderer.render(scene, camera);
     if (
       (!paused &&
-        (pressed || (!software && chapter === 0) || now < awakeUntil)) ||
+        (pressed ||
+          (quality >= 1 && chapter === 0 && scroll === 0) ||
+          now < awakeUntil)) ||
       Math.abs(opacity - (chapter === 0 ? 1 : 0)) > 0.01
     )
       wake();
@@ -485,13 +509,27 @@ export function start(canvas, context, image, index) {
   root.addEventListener("pointermove", move, options);
   root.addEventListener("pointerdown", down, options);
   root.addEventListener("lostpointercapture", release, options);
-  window.addEventListener("scroll", wake, options);
-  document.addEventListener("visibilitychange", wake, options);
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!paused && chapter === 0) wake();
+    },
+    options,
+  );
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      lastTick = 0;
+      wake();
+    },
+    options,
+  );
   const observer = new ResizeObserver(() => {
     resize();
     wake();
   });
   const view = new IntersectionObserver(([e]) => {
+    lastTick = 0;
     visible = e.isIntersecting;
     wake();
   });
@@ -510,11 +548,12 @@ export function start(canvas, context, image, index) {
     texture.dispose();
     atrium.dispose();
     renderer.dispose();
+    if (!context.isContextLost()) renderer.forceContextLoss();
     canvas.remove();
     root.classList.remove("ready");
     document.querySelector(".pause").hidden = true;
   }
-  canvas.addEventListener("webglcontextlost", dispose, {
+  canvas.addEventListener("webglcontextlost", fallback, {
     signal: events.signal,
   });
   window.addEventListener(

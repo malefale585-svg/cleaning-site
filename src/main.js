@@ -1,3 +1,4 @@
+import { lens } from "./lens.js";
 import { compare } from "./compare.js";
 import { objects, kind } from "./data.js";
 const $ = (s) => document.querySelector(s);
@@ -308,27 +309,77 @@ if ($("#glass")) {
     stopMotion = water = null;
     pause.hidden = true;
     if (media.matches) return;
-    import("./motion.js").then((m) => {
-      if (generation === id) stopMotion = m.start();
-    });
-    if (navigator.connection?.saveData) return;
+    function lightweight() {
+      if (id !== generation) return;
+      water?.dispose();
+      root.classList.add("lite");
+      water = lens(root);
+      pause.hidden = index !== 0;
+      water.pause(paused);
+    }
+    const limited =
+      navigator.connection?.saveData ||
+      navigator.hardwareConcurrency <= 4 ||
+      navigator.deviceMemory <= 4 ||
+      sessionStorageLite();
     const canvas = document.createElement("canvas");
-    const context = canvas.getContext("webgl2", {
-      alpha: true,
-      antialias: true,
+    const context =
+      !limited &&
+      canvas.getContext("webgl2", {
+        alpha: true,
+        antialias: false,
+        powerPreference: "low-power",
+        failIfMajorPerformanceCaveat: true,
+      });
+    const ext = context && context.getExtension("WEBGL_debug_renderer_info");
+    const lite =
+      !context ||
+      Boolean(
+        ext &&
+        /swiftshader|llvmpipe|software|basic render|lavapipe/i.test(
+          context.getParameter(ext.UNMASKED_RENDERER_WEBGL),
+        ),
+      );
+    root.classList.toggle("lite", lite);
+    import("./motion.js").then((m) => {
+      if (generation === id) stopMotion = m.start(lite);
     });
+    if (lite) {
+      if (context) context.getExtension("WEBGL_lose_context")?.loseContext();
+      lightweight();
+      return;
+    }
     const img = root.querySelector("img");
-    if (context)
-      Promise.all([import("./glass.js"), img.decode()])
-        .then(([m]) => {
-          if (generation !== id) return;
-          water = m.start(canvas, context, root.querySelector("img"), index);
-          pause.hidden = index !== 0;
-          if (paused) water.pause(true);
-        })
-        .catch(() => {
-          canvas.remove();
-        });
+    Promise.all([import("./glass.js"), img.decode()])
+      .then(([m]) => {
+        if (generation !== id) return;
+        water = m.start(
+          canvas,
+          context,
+          root.querySelector("img"),
+          index,
+          () => {
+            if (id !== generation) return;
+            try {
+              sessionStorage.setItem("chisto-lite", "1");
+            } catch {}
+            lightweight();
+          },
+        );
+        pause.hidden = index !== 0;
+        if (paused) water.pause(true);
+      })
+      .catch(() => {
+        canvas.remove();
+        lightweight();
+      });
+  }
+  function sessionStorageLite() {
+    try {
+      return sessionStorage.getItem("chisto-lite") === "1";
+    } catch {
+      return false;
+    }
   }
   media.onchange = syncMotion;
   syncMotion();
