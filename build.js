@@ -1,6 +1,8 @@
+import { createHash } from "node:crypto";
 import { build } from "esbuild";
 import {
   cpSync,
+  readFileSync,
   writeFileSync,
   mkdirSync,
   readdirSync,
@@ -13,7 +15,7 @@ const base = new URL(
 const out = process.argv.includes("--pages") ? "./" : "dist/";
 mkdirSync(out, { recursive: true });
 for (const file of readdirSync(out))
-  if (/^(motion|glass|chunk)-[A-Z0-9]{8}\.js$/.test(file))
+  if (/^(motion|glass|chunk|model)-[A-Z0-9]{8}\.js$/.test(file))
     unlinkSync(out + file);
 if (out !== "./")
   for (const f of ["assets", "favicon.svg"])
@@ -36,8 +38,20 @@ await build({
   outdir: out,
 });
 const url = (file) => new URL(file, base).href;
+const entry = (file) => {
+  const hash = createHash("sha256")
+    .update(readFileSync(out + file))
+    .digest("hex")
+    .slice(0, 12);
+  return file + "?v=" + hash;
+};
+const files = {
+  style: entry("styles.css"),
+  script: entry("main.js"),
+  icon: entry("favicon.svg"),
+};
 for (const [file, page] of Object.entries(pages))
-  writeFileSync(out + file, layout(file, page, url));
+  writeFileSync(out + file, layout(file, page, url, files));
 writeFileSync(
   out + "sitemap.xml",
   '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +

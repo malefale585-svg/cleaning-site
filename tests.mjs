@@ -49,7 +49,8 @@ try {
   page.setDefaultTimeout(10000);
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
-    if (m.type() === "error") errors.push(m.text());
+    if (m.type() === "error" || /GL_INVALID|WebGL: INVALID/.test(m.text()))
+      errors.push(m.text());
   });
   page.on("response", (r) => {
     if (r.status() >= 400) errors.push(r.url());
@@ -69,6 +70,14 @@ try {
   for (const f of Object.keys(pages)) {
     await page.goto(base + f);
     await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(async () =>
+      Promise.all(
+        Array.from(document.images, (img) => {
+          img.loading = "eager";
+          return img.decode();
+        }),
+      ),
+    );
     assert.equal(await page.locator("h1").count(), 1);
     for (const url of await page
       .locator("a")
@@ -113,8 +122,10 @@ try {
   await page.click(".menu");
   await page.click('nav a[href="calculator.html"]');
   await page.waitForURL("**/calculator.html");
-  await page.click("#calc button");
+  await page.click('button[form="calc"]');
   assert.equal(await page.locator("input:invalid").count(), 1);
+  await page.locator(".ruler input").press("ArrowRight");
+  assert.equal(await page.inputValue("[name=area]"), "5");
   await page.fill("[name=area]", "10");
   for (const s of objects) {
     await page.selectOption("[name=object]", s.slug);
@@ -126,21 +137,81 @@ try {
       );
     }
   }
-  await page.click("#calc button");
+  await page.click('button[form="calc"]');
   await page.waitForURL("**/contacts.html?*");
   assert.equal(await page.inputValue("[name=object]"), "warehouse");
   assert.equal(await page.inputValue("[name=kind]"), "3");
+  assert.match(await page.textContent("#summary"), /750 – 950 ₽/);
   await page.fill("[name=details]", "По пятницам");
   await page.click("#copy");
   assert.match(
     await page.evaluate(() => navigator.clipboard.readText()),
-    /Склады, 10 м²\nПосле ремонта\nПо пятницам/,
+    /Склады, 10 м²\nПосле ремонта\nПо пятницам\nПредварительный расчёт за выезд — 750 – 950 ₽/,
   );
   await page.goBack();
   await page.goForward();
+  await page.goto(base + "prices.html");
+  await page.click(".reference summary");
+  assert.equal(await page.locator(".reference td:visible").count(), 16);
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    ),
+    0,
+  );
+  const prices = await page
+    .locator(".tariffs td a")
+    .evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  assert.deepEqual(
+    prices,
+    objects.flatMap((s) =>
+      s.rates.map((r, i) => "calculator.html?object=" + s.slug + "&kind=" + i),
+    ),
+  );
+  await page.click("#garage tbody tr:nth-child(3) a");
+  await page.waitForURL("**/calculator.html?object=garage&kind=2");
+  await page.waitForSelector(".maquette.rendered", { timeout: 30000 });
+  assert.equal(await page.inputValue("[name=kind]"), "2");
+  assert.equal(
+    await page.getAttribute(".maquette img", "src"),
+    "assets/room-garage.webp",
+  );
+  await page.fill("[name=area]", "101.5");
+  assert.equal(
+    (await page.textContent("output")).replace(/\s/g, ""),
+    "9135–12180₽",
+  );
+  const model = page.locator(".maquette canvas");
+  const startView = await model.screenshot();
+  await page.click(".turns button:last-child");
+  await page.waitForTimeout(200);
+  assert.ok(!startView.equals(await model.screenshot()));
+  await page.click(".turns button:nth-child(2)");
+  await page.waitForTimeout(200);
+  assert.equal(
+    await model.evaluate((el) => el.getContext("webgl2").getError()),
+    0,
+  );
   await page.goto(base);
   assert.equal(await page.locator("canvas").count(), 0);
   await page.locator("input[type=range]").press("ArrowRight");
+  assert.equal(await page.inputValue("input[type=range]"), "47");
+  await page.click(".modes button:last-child");
+  const surface = page.locator(".compare canvas");
+  const alpha = () =>
+    surface.evaluate(
+      (el) =>
+        el.getContext("2d").getImageData(el.width / 2, el.height / 2, 1, 1)
+          .data[3],
+    );
+  assert.equal(await alpha(), 255);
+  await surface.click();
+  assert.equal(await alpha(), 0);
+  await page.click(".finish");
+  await page.click(".finish");
+  assert.equal(await alpha(), 255);
+  await page.keyboard.press("Escape");
+  assert.equal(await surface.count(), 0);
   assert.equal(await page.inputValue("input[type=range]"), "47");
   await page.click("summary");
   assert.equal(await page.locator("details[open]").count(), 1);
@@ -163,9 +234,36 @@ try {
     );
   }
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.click(".next");
+  // Click at the actual position after resizing. Locator auto-scroll can
+  // otherwise center sticky controls underneath the next chapter.
+  const next = await page.locator(".next").boundingBox();
+  await page.mouse.click(next.x + next.width / 2, next.y + next.height / 2);
+  await page.waitForTimeout(1050);
+  assert.equal(await page.evaluate(() => scrollY), 0);
+  await page.screenshot({ path: "output/stair.jpg" });
+  assert.match(await page.getAttribute(".copy a", "href"), /kind=1$/);
   assert.equal(await page.textContent(".controls span"), "02");
+  await page.click(".next");
+  await page.waitForTimeout(1100);
+  assert.equal(await page.textContent(".controls span"), "03");
+  assert.match(await page.getAttribute(".copy a", "href"), /kind=3$/);
+  await page.screenshot({ path: "output/dawn.jpg" });
   await page.click(".prev");
+  await page.click(".prev");
+  await page.waitForTimeout(1150);
+  assert.equal(await page.locator("#glass img").count(), 1);
+  assert.equal(await page.getAttribute(".copy a", "href"), "calculator.html");
+  await page.mouse.move(1030, 350);
+  await page.mouse.down();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: "output/drop.jpg" });
+  await page.mouse.up();
+  assert.equal(
+    await page.evaluate(() =>
+      document.querySelector("canvas").getContext("webgl2").getError(),
+    ),
+    0,
+  );
   await page.click(".pause");
   assert.equal(await page.getAttribute(".pause", "aria-pressed"), "true");
   for (const y of [500, 1250, 3200, 700, 0]) {
@@ -173,6 +271,15 @@ try {
     await page.waitForTimeout(220);
     await page.screenshot({ path: "output/motion-" + y + ".jpg" });
   }
+  await page.click(".base a");
+  await page.waitForFunction(() => !document.querySelector(".curtain").inert);
+  await page.waitForTimeout(700);
+  assert.equal(
+    await page.evaluate(() => document.querySelector(".hero").inert),
+    true,
+  );
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForFunction(() => !document.querySelector(".hero").inert);
   await page.click(".copy a");
   await page.waitForURL("**/calculator.html");
   await page.waitForTimeout(150);
@@ -180,6 +287,26 @@ try {
   await page.evaluate(() => document.activeViewTransition?.finished);
   await page.goBack();
   await page.waitForSelector(".copy");
+  // An unsupported graphics context must never block the booking flow.
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (name, options) {
+      return name === "webgl2" ? null : getContext.call(this, name, options);
+    };
+  });
+  await page.goto(base + "calculator.html?object=warehouse&kind=1");
+  await page.fill("[name=area]", "120");
+  assert.equal(
+    (await page.textContent("output")).replace(/\s/g, ""),
+    "2400–3600₽",
+  );
+  assert.equal(await page.locator(".maquette canvas").count(), 0);
+  assert.equal(await page.locator(".turns").isHidden(), true);
+  await page.locator(".maquette img").evaluate((img) => img.decode());
+  assert.equal(
+    await page.getAttribute(".maquette img", "src"),
+    "assets/room-warehouse.webp",
+  );
   assert.deepEqual(errors, []);
   console.log(
     "Passed routes, links, layouts, axe, prices, form, comparison, WebGL, scrolling and history",

@@ -3,3 +3,5 @@
 /main.js linguist-generated=true
 /styles.css linguist-generated=true
 /*.html linguist-generated=true
+/chunk-*.js linguist-generated=true -diff
+/model-*.js linguist-generated=true -diff
