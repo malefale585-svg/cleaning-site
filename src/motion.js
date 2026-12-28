@@ -94,18 +94,6 @@ export function start(lite) {
       },
     });
   });
-  const compare = gsap.context(() =>
-    gsap.from(".compare", {
-      clipPath: "inset(9% 5% round 36px)",
-      ease: "none",
-      scrollTrigger: {
-        trigger: ".compare",
-        start: "top 95%",
-        end: "top 18%",
-        scrub: true,
-      },
-    }),
-  );
   mm.add("(pointer:fine)", () => {
     const buttons = [...document.querySelectorAll(".btn")];
     for (const el of buttons) {
@@ -136,6 +124,5 @@ export function start(lite) {
   return () => {
     mm.revert();
     intro.revert();
-    compare.revert();
   };
 }

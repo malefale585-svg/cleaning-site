@@ -81,8 +81,6 @@ const process = `<section class="split" id="process"><div class="steps-intro"><h
       `<article><small>0${i + 1}</small><div><h3>${a}</h3><p>${b}</p></div></article>`,
   )
   .join("")}</div></section>`;
-const comparison = `<section class="dark"><div class="sectionHead"><h2>До и после</h2><div class="modes" role="group" aria-label="Режим сравнения" hidden><button type="button" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 1V23M8 5H3V19H8M16 5H21V19H16"/></svg>Разделитель</button><button type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3Q11 12 20 13Q11 14 10 23Q9 14 0 13Q9 12 10 3M19 0Q20 4 24 5Q20 6 19 10Q18 6 14 5Q18 4 19 0"/></svg>Протереть</button></div><p>Демонстрационная визуализация,<br>не фотография выполненной работы.</p></div>
-<div class="compare"><img loading="lazy" src="assets/office.webp" srcset="assets/office-small.webp 800w, assets/office.webp 1536w" sizes="100vw" alt="Холл с чистым каменным полом"><img loading="lazy" src="assets/before.webp" srcset="assets/before-small.webp 800w, assets/before.webp 1536w" sizes="100vw" alt="Тот же холл со следами обуви и пылью"><span>До</span><span>После</span><i><svg viewBox="0 0 32 32" width="32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 16H29M10 9L3 16L10 23M22 9L29 16L22 23"/></svg></i><input aria-label="Доля изображения до уборки" type="range" min="0" max="100" value="46"><div class="ring" hidden></div><div hidden class="gesture">Проведите по полу</div><button hidden class="finish" type="button">Очистить всё</button></div></section>`;
 const faq = `<section class="split faq"><h2 class="steps-intro">Частые вопросы</h2><div>${[
   [
     "Можно заказать разовую уборку?",
@@ -119,7 +117,7 @@ ${action()}</div>
 <div class="controls" hidden><button class="pause" aria-label="Приостановить анимацию" hidden><i></i></button><span aria-live="polite">01</span><em></em>03<button class="prev" aria-label="Предыдущая сцена">${arrow}</button><button class="next" aria-label="Следующая сцена">${arrow}</button></div></div>
 </div>
 <section class="cinema" id="approach"><div class="frame"><img src="assets/stair.webp" srcset="assets/stair-small.webp 1120w, assets/stair.webp 1672w" sizes="100vw" loading="lazy" alt="Винтовая лестница в светлом атриуме"><div><div class="eyebrow"><i></i>Наш подход</div><h2>К открытию<br>всё готово<b>.</b></h2><p>До первой встречи, между сменами или после закрытия. Подберём время уборки, согласуем зоны и зафиксируем стоимость до начала работ.</p>${action("О компании", "about.html", "light")}</div></div></section></div>
-<section id="services" class="showroom"><div class="sectionHead"><h2>Что убираем<b>.</b></h2><a class="textlink" href="services.html">Все направления ${arrow}</a></div><div class="exhibit">${gallery}${catalog()}</div></section>${comparison}${process}${faq}${closing}`;
+<section id="services" class="showroom"><div class="sectionHead"><h2>Что убираем<b>.</b></h2><a class="textlink" href="services.html">Все направления ${arrow}</a></div><div class="exhibit">${gallery}${catalog()}</div></section>${process}${faq}${closing}`;
 const lead = (title, desc = "", cta = "") =>
   `<section class="lead"><h1>${title}<b>.</b></h1>${desc ? "<p>" + desc + "</p>" : ""}${cta}</section>`;
 // Reference column from the original price list, commit e12bfed.

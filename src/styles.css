@@ -335,66 +335,6 @@ small {
   margin-bottom: 3em;
   gap: 1em;
 }
-.compare {
-  position: relative;
-  overflow: hidden;
-  height: clamp(380px, 55vw, 85vh);
-  --x: 46%;
-  isolation: isolate;
-}
-.compare img + img {
-  clip-path: inset(0 calc(100% - var(--x)) 0 0);
-}
-.compare input {
-  opacity: 0;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  cursor: ew-resize;
-}
-.compare:focus-within {
-  outline: 3px solid var(--ice);
-  outline-offset: 6px;
-}
-.compare i,
-.compare span {
-  position: absolute;
-  top: 20px;
-  padding: 8px 18px;
-  border-radius: 50px;
-  background: var(--ink);
-  color: white;
-}
-.compare span:first-of-type {
-  left: 20px;
-}
-.compare span + span {
-  right: 20px;
-}
-.compare i {
-  display: grid;
-  place-items: center;
-  left: var(--x);
-  top: 50%;
-  background: white;
-  color: black;
-  font: 32px Arial;
-  padding: 0;
-  width: 68px;
-  height: 68px;
-  transform: translate(-50%, -50%);
-}
-.compare i:before {
-  content: "";
-  position: absolute;
-  top: -100vh;
-  height: 200vh;
-  width: 2px;
-  background: white;
-  z-index: -1;
-}
 .steps article {
   display: flex;
   gap: 2em;
@@ -633,10 +573,6 @@ output {
   table {
     font-size: 15px;
   }
-  .compare i {
-    width: 52px;
-    height: 52px;
-  }
 }
 @media (hover: none) and (prefers-reduced-motion: no-preference) {
   .inner main {
@@ -699,14 +635,6 @@ output {
   }
 }
 
-@media (pointer: fine) {
-  .compare input {
-    cursor:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%239edfff'/%3E%3Cpath d='M9 20H31M15 14L9 20L15 26M25 14L31 20L25 26' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E")
-        20 20,
-      ew-resize;
-  }
-}
 @media (max-width: 520px) {
   .catalog .list a {
     display: grid;
@@ -728,9 +656,6 @@ output {
   width: 0.9em;
   vertical-align: middle;
   transform: rotate(-45deg);
-}
-.compare i svg {
-  width: 1em;
 }
 #request {
   scroll-margin-top: 2rem;
@@ -791,8 +716,7 @@ footer .brand img {
 #glass,
 #glass > *,
 .hero:after,
-.frame img,
-.compare img {
+.frame img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1058,9 +982,6 @@ footer .brand img {
 }
 .sectionHead .textlink {
   margin: 0;
-}
-.compare {
-  border-radius: 1.25rem;
 }
 .steps article {
   padding-block: 0.65em;
@@ -1957,120 +1878,6 @@ body.inner .lead {
   }
 }
 
-.modes {
-  display: flex;
-  align-items: center;
-  padding: 5px;
-  border: 1px solid #ffffff5c;
-  border-radius: 4em;
-  gap: 0.22em;
-}
-.modes button,
-.finish,
-.gesture {
-  display: flex;
-  align-items: center;
-  gap: 0.55em;
-  border-radius: 4em;
-  padding: 0.9em 1.24em;
-  font-size: clamp(14px, 1vw, 20px);
-  font-weight: 620;
-  letter-spacing: -0.01em;
-  line-height: 1.45;
-  transition:
-    background 0.3s,
-    color 0.3s;
-}
-.modes button:hover {
-  background: #ffffff1a;
-}
-.modes button[aria-pressed="true"],
-.finish {
-  color: var(--ink);
-  background: white;
-}
-.modes svg {
-  width: 1.28em;
-}
-.compare.wiping :is(img + img, i, span, input),
-.compare.all-clean span:first-of-type,
-.compare.all-dirty span + span {
-  display: none;
-}
-.compare canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  touch-action: pinch-zoom;
-  object-fit: cover;
-  cursor: none;
-  transition: opacity 0.55s;
-}
-.compare canvas.cleared {
-  cursor: auto;
-  pointer-events: none;
-}
-.gesture,
-.finish,
-.ring {
-  position: absolute;
-  z-index: 1;
-}
-.gesture {
-  left: 50%;
-  top: 60%;
-  transform: translate(-50%, -50%);
-  background: #051325dc;
-  pointer-events: none;
-  white-space: nowrap;
-}
-.finish {
-  right: 1em;
-  top: 1em;
-  box-shadow: 0 6px 25px #151c2d33;
-}
-.finish:hover {
-  background: #b3e8ff;
-}
-.ring {
-  top: 0;
-  left: 0;
-  aspect-ratio: 1;
-  border: 1.5px solid white;
-  box-shadow:
-    0 1px 5px #03122555,
-    inset 0 0 28px #e6faff90;
-  pointer-events: none;
-}
-.ring,
-.ring:before {
-  border-radius: 100%;
-}
-.ring:before {
-  content: "";
-  position: absolute;
-  inset: 47%;
-  background: white;
-  box-shadow: 0 0 5px #04234355;
-}
-@media (min-width: 741px) and (max-width: 1070px) {
-  .dark .sectionHead:has(.modes) {
-    flex-wrap: wrap;
-  }
-  .modes {
-    order: 2;
-  }
-}
-@media (max-width: 740px) {
-  .modes {
-    order: 2;
-  }
-  .modes button {
-    font-size: clamp(13px, 3.8vw, 16px);
-    padding: 0.8em 1em;
-  }
-}
 .turns button:disabled {
   opacity: 0.35;
   cursor: default;

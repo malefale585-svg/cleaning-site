@@ -279,25 +279,6 @@ try {
     }
   }, base + bundle);
   assert.deepEqual(levels, { error: 0, switched: true, tiers: 2 });
-  await page.locator("input[type=range]").press("ArrowRight");
-  assert.equal(await page.inputValue("input[type=range]"), "47");
-  await page.click(".modes button:last-child");
-  const surface = page.locator(".compare canvas");
-  const alpha = () =>
-    surface.evaluate(
-      (el) =>
-        el.getContext("2d").getImageData(el.width / 2, el.height / 2, 1, 1)
-          .data[3],
-    );
-  assert.equal(await alpha(), 255);
-  await surface.click();
-  assert.equal(await alpha(), 0);
-  await page.click(".finish");
-  await page.click(".finish");
-  assert.equal(await alpha(), 255);
-  await page.keyboard.press("Escape");
-  assert.equal(await surface.count(), 0);
-  assert.equal(await page.inputValue("input[type=range]"), "47");
   assert.equal(
     await page.textContent("#process article:nth-child(3) h3"),
     "Согласование",
@@ -424,7 +405,7 @@ try {
   await page.evaluate(() => document.activeViewTransition?.finished);
   assert.deepEqual(errors, []);
   console.log(
-    "Passed routes, links, layouts, axe, prices, form, comparison, WebGL, scrolling and history",
+    "Passed routes, links, layouts, axe, prices, form, WebGL, scrolling and history",
   );
 } finally {
   await browser.close();

@@ -1,5 +1,4 @@
 import { lens } from "./lens.js";
-import { compare } from "./compare.js";
 import { objects, kind } from "./data.js";
 const $ = (s) => document.querySelector(s);
 const menu = $(".menu");
@@ -115,8 +114,6 @@ if (form) {
     };
   }
 }
-if ($(".compare")) compare($(".compare"));
-
 if ($(".steps")) {
   const steps = [...document.querySelectorAll(".steps article")];
   const marker = new IntersectionObserver(
